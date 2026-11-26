@@ -528,6 +528,23 @@ export const updateUser = async (req: Request, res: Response, next: NextFunction
       user.audioTitle = audioFile.originalname.replace(/\.[^/.]+$/, '').slice(0, 80);
     }
 
+    // MongoDB BSON documents have a 16 MiB limit. Keep combined binary profile
+    // media below that ceiling so multiple uploads cannot overflow serialization.
+    const maxProfileMediaBytes = 10 * 1024 * 1024;
+    const profileMediaBytes = [
+      user.profilePicture,
+      user.backgroundMedia,
+      user.customFontMedia,
+      user.audioMedia,
+    ].reduce((total, media) => total + (media?.length ?? 0), 0);
+
+    if (profileMediaBytes > maxProfileMediaBytes) {
+      res.status(413).json({
+        message: 'Combined profile media must be 10 MB or smaller. Remove an existing upload or choose smaller files.',
+      });
+      return;
+    }
+
     await user.save();
 
     res.json({ message: 'User updated successfully', user });
