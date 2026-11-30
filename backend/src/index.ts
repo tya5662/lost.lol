@@ -22,7 +22,7 @@ const frontendOrigins=new Set([process.env.FRONTEND_URL,process.env.FRONTEND_URL
 const isAllowedFrontendOrigin=(origin?:string)=>{if(!origin)return true;if(frontendOrigins.has(origin))return true;try{const hostname=new URL(origin).hostname;return hostname==='localhost'||hostname==='127.0.0.1'||hostname==='lost-lol.vercel.app'||hostname.endsWith('.vercel.app')}catch{return false}};
 app.use(cors({origin:(origin,callback)=>callback(null,isAllowedFrontendOrigin(origin)),credentials:true,optionsSuccessStatus:204}));
 app.use(express.json({ limit: '2mb' }));
-app.use('/api', apiRateLimit);
+app.use(apiRateLimit);
 app.use((_req,_res,next)=>{void mongoDB().then(()=>next()).catch(next)});
 // Readiness is checked after the database middleware succeeds.
 app.get('/ready',(_req,res)=>{res.status(200).json({status:'ready'});});
