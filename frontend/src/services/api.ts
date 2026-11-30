@@ -34,7 +34,7 @@ export const apiService={
  createCommunityTemplate:async(body:{name:string;description:string;previewImage:string;settings:Record<string,unknown>})=>requestJson('/api/community-templates',{method:'POST',headers:{'Content-Type':'application/json',...authHeaders()},body:JSON.stringify(body)}),
  deleteCommunityTemplate:async(id:string)=>requestJson(`/api/community-templates/${encodeURIComponent(id)}`,{method:'DELETE',headers:authHeaders()}),
  updateSiteSettings:async(body:SiteSettings):Promise<SiteSettings>=>requestJson('/api/site-settings',{method:'PATCH',headers:{'Content-Type':'application/json',...authHeaders()},body:JSON.stringify(body)}),
- getUserLinks:async(userId:number|string):Promise<LinkType[]>=>requestJson(`/api/links/user/${userId}`),
+ getUserLinks:async(userId:number|string):Promise<LinkType[]>=>requestJson(`/api/links/user/${userId}`,{headers:authHeaders()}),
  createLink:async(link:{userId:number|string;title:string;url:string})=>requestJson('/api/links',{method:'POST',headers:{'Content-Type':'application/json',...authHeaders()},body:JSON.stringify(link)}).then(data=>data.link??data),
  updateLink:async(id:number|string,link:{title:string;url:string})=>requestJson(`/api/links/${id}`,{method:'PUT',headers:{'Content-Type':'application/json',...authHeaders()},body:JSON.stringify(link)}).then(data=>data.link??data),
  deleteLink:async(id:number|string)=>{await requestJson(`/api/links/${id}`,{method:'DELETE',headers:authHeaders()})},
