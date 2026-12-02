@@ -424,6 +424,7 @@ export const getUserByUsername = async (req: Request, res: Response, next: NextF
     for (const field of [
       'email', 'passwordHash', 'emailVerified', 'otpHash', 'otpExpiresAt', 'otpAttempts',
       'trustedIpHashes', 'trustedDeviceHashes', 'banReason', 'bannedUsername',
+      'role', 'banned', 'bannedAt', 'bannedBy',
       'rootOwner', 'adminRoleId', 'canBan', 'canDemote', 'canManageRoles',
       'canManagePremium', 'canManageBadges', 'canCustomizeUsers'
     ]) {
