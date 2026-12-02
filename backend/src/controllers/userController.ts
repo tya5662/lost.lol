@@ -418,9 +418,21 @@ export const getUserByUsername = async (req: Request, res: Response, next: NextF
     const badgeDefinitions = user.badges?.length ? await Badge.find({ name: { $in: user.badges }, available: true, $or: [{ showOnProfiles: true }, { showOnProfiles: { $exists: false } }] }).select('name image fontFamily textColor accentColor animation description').lean() : [];
     const publicBadges = badgeDefinitions.map((badge:any)=>badge.name);
 
-    // Prepare user profile response
+    // Never serialize the complete account document into a public profile response.
+    // Keep profile presentation fields, but strip account identifiers and private/security data.
+    const publicUser: Record<string, any> = user.toObject();
+    for (const field of [
+      'email', 'passwordHash', 'emailVerified', 'otpHash', 'otpExpiresAt', 'otpAttempts',
+      'trustedIpHashes', 'trustedDeviceHashes', 'banReason', 'bannedUsername',
+      'role', 'banned', 'bannedAt', 'bannedBy',
+      'rootOwner', 'adminRoleId', 'canBan', 'canDemote', 'canManageRoles',
+      'canManagePremium', 'canManageBadges', 'canCustomizeUsers'
+    ]) {
+      delete publicUser[field];
+    }
+
     const userProfile = {
-      ...user.toObject(),
+      ...publicUser,
       badges: publicBadges,
       showBadges: user.showBadges !== false,
       username: user.username,
